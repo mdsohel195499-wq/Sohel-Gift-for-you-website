@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bKash Trial</title>
+<style>
+:root{--pink:#d71970;--deep:#a90f56;--bg:#f5f5f7;--ink:#222}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--ink)}
+.app{max-width:430px;min-height:100vh;margin:auto;background:#fff;position:relative}
+header{background:var(--pink);color:white;padding:18px 18px 25px;border-radius:0 0 22px 22px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:21px;font-weight:800;letter-spacing:.2px}
+.icons{display:flex;gap:12px}.iconbtn{border:0;background:#ffffff25;color:#fff;border-radius:50%;width:39px;height:39px;font-size:20px;cursor:pointer}
+.balance{margin-top:22px}.balance small{display:block;font-size:14px;opacity:.9}.amount{font-size:30px;font-weight:800;margin-top:7px}
+.toggle{border:0;background:transparent;color:#fff;font-size:13px;text-decoration:underline;padding:7px 0;cursor:pointer}
+.content{padding:18px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.action{border:1px solid #eee;background:#fff;border-radius:14px;padding:19px 10px;text-align:center;font-weight:700;color:#333;cursor:pointer;box-shadow:0 2px 8px #00000008}
+.action span{display:block;font-size:25px;margin-bottom:9px;color:var(--pink)}
+.panel{display:none}.panel.active{display:block}.section-title{font-size:19px;font-weight:800;margin:7px 0 16px}
+.item{padding:14px 0;border-bottom:1px solid #eee}.muted{color:#777;font-size:13px}
+input{width:100%;padding:12px;border:1px solid #ddd;border-radius:9px;margin:7px 0 12px;font-size:15px}
+.primary{background:var(--pink);color:white;border:0;border-radius:9px;padding:12px 16px;font-weight:700;cursor:pointer;width:100%;margin:4px 0 14px}
+.back{border:0;background:#fce7f1;color:var(--deep);padding:9px 13px;border-radius:8px;margin-bottom:12px;cursor:pointer}
+.notice{font-size:11px;color:#888;text-align:center;padding:20px 12px 25px}
+.overlay{display:none;position:fixed;inset:0;background:#0007;align-items:center;justify-content:center;padding:20px}
+.modal{background:#fff;border-radius:15px;padding:22px;max-width:330px;width:100%;text-align:center}
+.modal button{margin-top:16px;background:var(--pink);color:white;border:0;border-radius:8px;padding:10px 20px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="top">
+    <div class="brand">bKash Trial</div>
+    <div class="icons">
+      <button class="iconbtn" aria-label="Profile" onclick="showPanel('profile')">♙</button>
+      <button class="iconbtn" aria-label="History" onclick="showPanel('history')">◷</button>
+    </div>
+  </div>
+  <div class="balance">
+    <small>Balance</small>
+    <div class="amount" id="amount">৳ 8,000.00</div>
+    <button class="toggle" onclick="toggleBalance()" id="toggle">Hide Balance</button>
+  </div>
+</header>
+<main class="content">
+  <section id="home" class="panel active">
+    <div class="grid">
+      <button class="action" onclick="showError()"><span>➤</span>Send Money</button>
+      <button class="action" onclick="showError()"><span>▣</span>Cash Out</button>
+      <button class="action" onclick="showError()"><span>▤</span>Mobile Recharge</button>
+      <button class="action" onclick="showError()"><span>▧</span>Pay Bill</button>
+    </div>
+    <button class="primary" style="margin-top:18px" onclick="showPanel('settings')">Settings</button>
+  </section>
+  <section id="profile" class="panel">
+    <button class="back" onclick="showPanel('home')">← Back</button>
+    <div class="section-title">Profile</div>
+    <div class="item"><b id="profileName">Demo User</b><div class="muted">Trial profile</div></div>
+    <button class="primary" onclick="showPanel('settings')">Edit Profile & Settings</button>
+  </section>
+  <section id="history" class="panel">
+    <button class="back" onclick="showPanel('home')">← Back</button>
+    <div class="section-title">History</div>
+    <div id="historyList" class="muted">No history available</div>
+  </section>
+  <section id="settings" class="panel">
+    <button class="back" onclick="showPanel('home')">← Back</button>
+    <div class="section-title">Settings</div>
+    <label>Profile name</label><input id="nameInput" value="Demo User">
+    <label>Trial balance (৳)</label><input id="balanceInput" type="number" step="0.01" value="8000">
+    <label>Add trial history entry</label><input id="historyInput" placeholder="Example: Trial payment">
+    <button class="primary" onclick="saveSettings()">Save Settings</button>
+  </section>
+</main>
+<div class="notice">Independent trial interface for practice only. Not an official bKash app; no real transactions or payments are processed.</div>
+</div>
+<div class="overlay" id="overlay"><div class="modal"><div id="message">This account has been not response. Try Again Bkash App.</div><button onclick="closeModal()">OK</button></div></div>
+<script>
+let visible=true, balance=8000, history=[];
+function showPanel(id){document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function toggleBalance(){visible=!visible;document.getElementById('amount').textContent=visible?'৳ '+balance.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'৳ ••••••';document.getElementById('toggle').textContent=visible?'Hide Balance':'Show Balance'}
+function showError(){document.getElementById('message').textContent='This account has been not response. Try Again Bkash App.';document.getElementById('overlay').style.display='flex'}
+function closeModal(){document.getElementById('overlay').style.display='none'}
+function saveSettings(){
+ const name=document.getElementById('nameInput').value.trim()||'Demo User';
+ const val=Number(document.getElementById('balanceInput').value);
+ if(Number.isFinite(val)&&val>=0) balance=val;
+ document.getElementById('profileName').textContent=name;
+ document.getElementById('amount').textContent=visible?'৳ '+balance.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'৳ ••••••';
+ const entry=document.getElementById('historyInput').value.trim();
+ if(entry){history.unshift(entry);document.getElementById('historyInput').value=''}
+ document.getElementById('historyList').innerHTML=history.length?history.map(x=>'<div class="item">'+escapeHtml(x)+'<div class="muted">Trial entry</div></div>').join(''):'No history available';
+ showPanel('home');
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+</script>
+</body></html>
